@@ -1,0 +1,23 @@
+//@version=5
+indicator(title="MTF EMA HLC Band", shorttitle="MTF EMA HLC Band", overlay=true)
+
+// Input parameters
+emaLength = input.int(20, minval=1, title="EMA Length")
+timeframeInput = input.timeframe("D", title="Timeframe")  // Default to Daily
+showMiddle = input.bool(true, title="Show Middle Band")   // Toggle to hide middle for testing
+
+// Fetch data from the specified timeframe
+[mtfHigh, mtfLow, mtfClose] = request.security(syminfo.tickerid, timeframeInput, [high, low, close], gaps=barmerge.gaps_on)
+
+// Calculate EMAs on the multi-timeframe data (with na handling to prevent glitches)
+emaHigh = ta.ema(mtfHigh, emaLength)
+emaLow = ta.ema(mtfLow, emaLength)
+emaClose = ta.ema(mtfClose, emaLength)
+
+// Plot the bands (only if data is available)
+plot(not na(emaHigh) ? emaHigh : na, color=color.green, title="MTF EMA High (Upper Band)", linewidth=2)
+plot(showMiddle and not na(emaClose) ? emaClose : na, color=color.blue, title="MTF EMA Close (Middle Band)", linewidth=2)
+plot(not na(emaLow) ? emaLow : na, color=color.red, title="MTF EMA Low (Lower Band)", linewidth=2)
+
+// Optional: Fill the area between bands for better visualization
+fill(plot(emaHigh), plot(emaLow), color=color.new(color.green, 90), title="Band Fill")
